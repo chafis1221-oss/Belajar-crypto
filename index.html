@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoExplorer - Platform Edukasi dan Analisis Cryptocurrency</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --dark: #121212;
+            --light: #f8f9fa;
+            --success: #00c851;
+            --danger: #ff3547;
+            --warning: #ffbb33;
+            --gray: #6c757d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--warning);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--warning);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            margin-top: 80px;
+            padding: 5rem 2rem;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1621761191319-c6fb62004040?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeIn 1.5s ease;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: #ddd;
+            animation: fadeIn 2s ease;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Market Data Section */
+        .market-data {
+            padding: 4rem 2rem;
+            background-color: #1a1a1a;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .crypto-card {
+            background: linear-gradient(145deg, #1e1e1e, #2a2a2a);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crypto-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+
+        .crypto-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .crypto-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .crypto-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .crypto-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .crypto-symbol {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .crypto-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .price-change {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .positive {
+            background-color: rgba(0, 200, 81, 0.2);
+            color: var(--success);
+        }
+
+        .negative {
+            background-color: rgba(255, 53, 71, 0.2);
+            color: var(--danger);
+        }
+
+        /* Chart Section */
+        .chart-section {
+            padding: 4rem 2rem;
+            background-color: var(--dark);
+        }
+
+        .chart-container {
+            background: linear-gradient(145deg, #1e1e1e, #2a2a2a);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 3rem;
+        }
+
+        .chart-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-title i {
+            color: var(--secondary);
+        }
+
+        /* Education Section */
+        .education {
+            padding: 4rem 2rem;
+            background-color: #1a1a1a;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+
+        .video-card {
+            background: linear-gradient(145deg, #1e1e1e, #2a2a2a);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .video-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .video-thumbnail::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.7));
+        }
+
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .play-button i {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-left: 5px;
+        }
+
+        .play-button:hover {
+            background: white;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .video-info {
+            padding: 1.5rem;
+        }
+
+        .video-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .video-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Learn Crypto Section */
+        .learn-crypto {
+            padding: 4rem 2rem;
+            background-color: var(--dark);
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #333;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .glossary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .glossary-item {
+            background: linear-gradient(145deg, #1e1e1e, #2a2a2a);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .glossary-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .glossary-term {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+
+        .glossary-definition {
+            color: #ddd;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .article-container {
+            background: linear-gradient(145deg, #1e1e1e, #2a2a2a);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .article-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .article-title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .article-meta {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .article-content {
+            line-height: 1.7;
+        }
+
+        .article-content h3 {
+            margin: 1.5rem 0 1rem;
+            color: var(--secondary);
+        }
+
+        .article-content p {
+            margin-bottom: 1rem;
+        }
+
+        .article-content ol, .article-content ul {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .article-content li {
+            margin-bottom: 0.5rem;
+        }
+        
+.real-time-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--success);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    animation: pulse 1.5s infinite;
+}
+        .quiz-container {
+            background: linear-gradient(145deg, #1e1e1e, #2a2a2a);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 3rem;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-progress {
+            width: 100%;
+            height: 8px;
+            background-color: #333;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .quiz-progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .quiz-question {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quiz-option {
+            background: #2a2a2a;
+            border: 2px solid #333;
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-option:hover {
+            background: #333;
+            border-color: var(--primary);
+        }
+
+        .quiz-option.selected {
+            background: rgba(106, 17, 203, 0.2);
+            border-color: var(--primary);
+        }
+
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .quiz-button {
+            padding: 10px 20px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .quiz-button:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .quiz-result {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .result-score {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .result-message {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--warning);
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .social-icons a {
+            color: white;
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            transform: translateY(-5px);
+        }
+
+        .copyright {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav-links {
+                gap: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .crypto-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .glossary-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <i class="fas fa-coins"></i>
+                <span>CryptoExplorer</span>
+            </div>
+            <div class="nav-links">
+                <a href="#market">Market</a>
+                <a href="#charts">Charts</a>
+                <a href="#education">Edukasi</a>
+                <a href="#learn">Belajar Crypto</a>
+                <a href="#about">Tentang</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Jelajahi Dunia Cryptocurrency</h1>
+            <p>Platform lengkap untuk mempelajari, menganalisis, dan mengikuti perkembangan pasar cryptocurrency dengan data real-time dan edukasi mendalam.</p>
+            <a href="#learn" class="cta-button">Mulai Belajar</a>
+        </div>
+    </section>
+
+    <!-- Market Data Section -->
+    <section class="market-data" id="market">
+        <h2 class="section-title">Data Pasar Crypto</h2>
+        <div class="crypto-grid" id="cryptoGrid">
+            <!-- Data crypto akan dimuat di sini -->
+        </div>
+    </section>
+
+    <!-- Chart Section -->
+    <section class="chart-section" id="charts">
+        <h2 class="section-title">Analisis Pasar</h2>
+        <div class="chart-container">
+            <h3 class="chart-title"><i class="fas fa-chart-line"></i> Grafik Harga Bitcoin (BTC)</h3>
+            <canvas id="btcChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3 class="chart-title"><i class="fas fa-chart-bar"></i> Dominasi Pasar Crypto</h3>
+            <canvas id="marketCapChart"></canvas>
+        </div>
+    </section>
+
+    <!-- Education Section -->
+    <section class="education" id="education">
+        <h2 class="section-title">Edukasi Cryptocurrency</h2>
+        <div class="video-grid">
+            <div class="video-card">
+                <div class="video-thumbnail" style="background-image: url('https://img.youtube.com/vi/e0fbu5QvdWY/maxresdefault.jpg');">
+                    <div class="play-button" onclick="openVideo('https://www.youtube.com/embed/e0fbu5QvdWY')">
+                        <i class="fas fa-play"></i>
+                    </div>
+                </div>
+                <div class="video-info">
+                    <h3 class="video-title">Memahami Blockchain dan Cryptocurrency</h3>
+                    <p class="video-description">Pelajari dasar-dasar teknologi blockchain dan bagaimana cryptocurrency bekerja.</p>
+                </div>
+            </div>
+<div class="video-card">
+    <div class="video-thumbnail" style="background-image: url('https://img.youtube.com/vi/SPYmdfHPFs4/hqdefault.jpg');">
+        <div class="play-button" onclick="openVideo('https://www.youtube.com/embed/SPYmdfHPFs4')">
+            <i class="fas fa-play"></i>
+        </div>
+    </div>
+    <div class="video-info">
+        <h3 class="video-title">Strategi Investasi Crypto untuk Pemula</h3>
+        <p class="video-description">Panduan lengkap untuk memulai investasi cryptocurrency dengan aman.</p>
+    </div>
+</div>
+        </div>
+    </section>
+
+    <!-- Learn Crypto Section -->
+    <section class="learn-crypto" id="learn">
+        <h2 class="section-title">Belajar Crypto</h2>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="glossary">Glosarium</div>
+            <div class="tab" data-tab="article">Artikel Edukasi</div>
+            <div class="tab" data-tab="quiz">Kuis Crypto</div>
+        </div>
+        
+        <div class="tab-content active" id="glossary-content">
+            <div class="glossary">
+                <h3 class="chart-title"><i class="fas fa-book"></i> Glosarium Istilah Crypto</h3>
+                <div class="glossary-grid">
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Cryptocurrency</h4>
+                        <p class="glossary-definition">Mata uang digital atau virtual yang menggunakan kriptografi untuk keamanan dan bersifat terdesentralisasi. Di Indonesia, crypto disebut sebagai aset bukan mata uang.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Blockchain</h4>
+                        <p class="glossary-definition">Teknologi di balik cryptocurrency. Secara sederhana blockchain adalah buku besar digital yang mencatat semua transaksi yang terjadi dalam jaringan, yang bersifat terdesentralisasi dan terdistribusi.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Mining</h4>
+                        <p class="glossary-definition">Proses memvalidasi transaksi di jaringan blockchain dan menambahkan blok baru ke blockchain. Penambang menggunakan perangkat keras khusus untuk memecahkan masalah matematika yang kompleks.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Crypto Wallet</h4>
+                        <p class="glossary-definition">Dompet digital yang digunakan untuk menyimpan, menerima, dan mengirim cryptocurrency. Ada dua jenis wallet, termasuk cold wallet (perangkat fisik), dan hot wallet (aplikasi di komputer atau ponsel).</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Private Key dan Public Key</h4>
+                        <p class="glossary-definition">Private key adalah kode rahasia untuk mengakses dan mengelola cryptocurrency. Public key adalah alamat yang dapat dibagikan untuk menerima cryptocurrency.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Smart Contract</h4>
+                        <p class="glossary-definition">Program komputer yang berjalan di blockchain dan secara otomatis mengeksekusi perjanjian ketika kondisi tertentu terpenuhi. Ethereum adalah platform yang paling dikenal dengan kemampuan smart contract-nya.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Decentralized Finance (DeFi)</h4>
+                        <p class="glossary-definition">Ekosistem layanan keuangan yang dibangun di atas blockchain dan tidak memerlukan perantara seperti bank atau lembaga keuangan tradisional.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Token</h4>
+                        <p class="glossary-definition">Aset digital yang dibangun di atas blockchain tertentu, seperti Ethereum. Token bisa mewakili berbagai aset atau utilitas, termasuk akses ke layanan tertentu atau kepemilikan dalam proyek tertentu.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Bitcoin (BTC)</h4>
+                        <p class="glossary-definition">Cryptocurrency pertama dan paling terkenal yang diciptakan oleh Satoshi Nakamoto pada tahun 2008. Bitcoin sering disebut sebagai "emas digital" karena nilainya yang tinggi.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Altcoin</h4>
+                        <p class="glossary-definition">Singkatan dari "alternative coin" dan merujuk pada semua cryptocurrency selain Bitcoin. Contoh altcoin yang populer termasuk Ethereum (ETH), Litecoin (LTC), dan Ripple (XRP).</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Exchange</h4>
+                        <p class="glossary-definition">Platform atau pasar tempat Anda bisa membeli, menjual, dan menukar aset kripto dengan mata uang fiat (seperti Rupiah atau Dolar AS) atau aset kripto lainnya.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">FOMO dan FUD</h4>
+                        <p class="glossary-definition">FOMO adalah singkatan dari "Fear of Missing Out," yaitu ketakutan ketinggalan kesempatan menguntungkan. FUD adalah singkatan dari "Fear, Uncertainty, and Doubt," yang mengacu pada informasi negatif atau menyesatkan.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">HODL</h4>
+                        <p class="glossary-definition">Istilah slang yang berarti menyimpan atau memegang cryptocurrency dalam jangka panjang dan tidak menjualnya meskipun ada fluktuasi harga.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Whale</h4>
+                        <p class="glossary-definition">Istilah yang digunakan untuk menggambarkan individu atau entitas yang memiliki jumlah besar aset. Whale memiliki potensi untuk mempengaruhi pasar dengan transaksi besar mereka.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Bearish</h4>
+                        <p class="glossary-definition">Istilah yang digunakan untuk menggambarkan sentimen negatif atau pesimis terhadap pasar atau aset tertentu. Pasar bearish ditandai dengan penurunan harga yang signifikan dan berkelanjutan.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Bullish</h4>
+                        <p class="glossary-definition">Istilah yang digunakan untuk menggambarkan sentimen positif atau optimis terhadap pasar atau aset tertentu. Pasar bullish ditandai dengan kenaikan harga yang signifikan dan berkelanjutan.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Rug Pull</h4>
+                        <p class="glossary-definition">Bentuk penipuan di dunia cryptocurrency di mana pengembang proyek tiba-tiba menghilang dengan dana investor. Ini biasanya terjadi pada proyek DeFi atau ICO.</p>
+                    </div>
+                    <div class="glossary-item">
+                        <h4 class="glossary-term">Initial Coin Offering (ICO)</h4>
+                        <p class="glossary-definition">Metode penggalangan dana di mana proyek cryptocurrency baru menjual token mereka kepada publik untuk mendapatkan modal. ICO mirip dengan Initial Public Offering (IPO) di pasar saham.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="article-content">
+            <div class="article-container">
+                <div class="article-header">
+                    <h2 class="article-title">10 Langkah Mudah Belajar Trading Crypto dari Nol!</h2>
+                    
+                </div>
+                <div class="article-content">
+                    <p>Ingin mulai trading crypto tapi bingung harus mulai dari mana? Tenang, Kamu tidak sendiri! Memulai trading crypto bisa terasa seperti perjalanan yang menantang, tetapi dengan panduan yang tepat, kamu bisa melakukannya dengan percaya diri. Artikel ini dibuat khusus untuk pemula yang ingin memahami dasar-dasar trading crypto dengan cara yang mudah dan menyenangkan. Berikut ini adalah 10 langkah mudah yang bisa membantu kamu belajar trading crypto dari nol. Yuk, kita mulai!</p>
+                    
+                    <h3>1. Pahami Apa Itu Crypto</h3>
+                    <p>Sebelum kamu mulai trading, pastikan kamu tahu apa itu crypto. Crypto adalah mata uang digital yang menggunakan teknologi blockchain untuk keamanannya. Bitcoin adalah yang paling terkenal, tetapi ada banyak altcoin lain seperti Ethereum, Ripple, dan Litecoin. Setiap mata uang memiliki karakteristik dan kegunaannya sendiri. Memahami dasar-dasar ini akan membantu kamu membuat keputusan investasi yang lebih baik.</p>
+                    
+                    <h3>2. Pelajari Dasar-Dasar Blockchain</h3>
+                    <p>Blockchain adalah teknologi di balik cryptocurrency. Memahami bagaimana blockchain bekerja akan memberimu wawasan tentang keamanan dan transparansi crypto. Blockchain adalah buku besar terdistribusi yang mencatat semua transaksi yang dilakukan menggunakan mata uang kripto. Teknologi ini memastikan bahwa semua transaksi aman dan tidak dapat diubah. Ada banyak sumber online yang bisa membantu kamu memahami konsep ini dengan mudah, termasuk video tutorial dan artikel.</p>
+                    
+                    <h3>3. Pilih Exchange yang Tepat</h3>
+                    <p>Untuk mulai trading, kamu perlu memilih exchange atau bursa yang terpercaya. Reku adalah pilihan yang bagus karena menyediakan platform yang kuat dan aman untuk trading crypto. Selain itu, pastikan exchange yang kamu pilih terdaftar dan memiliki reputasi baik. Membaca ulasan dan pengalaman pengguna lain bisa sangat membantu. Keamanan, biaya transaksi, dan kemudahan penggunaan adalah faktor-faktor yang perlu dipertimbangkan saat memilih exchange.</p>
+                    
+                    <h3>4. Buat Akun dan Verifikasi Identitas</h3>
+                    <p>Setelah memilih exchange, langkah selanjutnya adalah membuat akun. Kamu perlu memberikan beberapa informasi pribadi dan melakukan verifikasi identitas. Proses ini penting untuk keamanan dan kepatuhan terhadap peraturan. Verifikasi identitas biasanya melibatkan pengunggahan dokumen seperti KTP atau paspor. Setelah akun kamu terverifikasi, kamu bisa mulai menjelajahi fitur-fitur platform tersebut.</p>
+                    
+                    <h3>5. Lakukan Deposit Dana</h3>
+                    <p>Setelah akun kamu siap, lakukan deposit dana untuk memulai trading. Kamu bisa menggunakan transfer bank, kartu kredit, atau metode pembayaran lainnya yang disediakan oleh exchange. Pastikan kamu hanya menginvestasikan uang yang kamu siap untuk rugi. Sebaiknya mulailah dengan jumlah kecil untuk menguji platform dan mendapatkan pengalaman awal. Selalu ingat untuk memeriksa biaya transaksi yang mungkin berlaku.</p>
+                    
+                    <h3>6. Pelajari Analisis Teknikal dan Fundamental</h3>
+                    <p>Analisis teknikal melibatkan penggunaan grafik dan indikator untuk memprediksi pergerakan harga, sementara analisis fundamental fokus pada berita dan peristiwa yang mempengaruhi nilai crypto. Keduanya penting untuk membuat keputusan trading yang bijak. Analisis teknikal melibatkan mempelajari pola grafik, indikator seperti moving averages, dan volume perdagangan. Analisis fundamental, di sisi lain, mencakup memeriksa berita, pengumuman perusahaan, dan perkembangan teknologi yang dapat mempengaruhi nilai mata uang.</p>
+                    
+                    <h3>7. Mulailah dengan Trading Kecil</h3>
+                    <p>Jangan terburu-buru untuk melakukan trading besar. Mulailah dengan jumlah kecil untuk menguji strategi dan memahami bagaimana pasar berfungsi. Ini juga membantu kamu mengelola risiko dengan lebih baik. Dengan memulai kecil, kamu bisa belajar dari kesalahan tanpa kehilangan banyak uang. Ketika kamu merasa lebih percaya diri dan berpengalaman, kamu bisa secara bertahap meningkatkan jumlah investasi kamu.</p>
+                    
+                    <h3>8. Gunakan Fitur Stop Loss dan Take Profit</h3>
+                    <p>Fitur stop loss dan take profit adalah alat penting untuk mengelola risiko. Stop loss membantu membatasi kerugian jika harga turun, sedangkan take profit memastikan kamu mengambil keuntungan saat harga mencapai target tertentu. Mengatur stop loss dapat melindungi modal kamu dari kerugian besar, sementara take profit membantu kamu mengunci keuntungan sebelum pasar berbalik arah. Penggunaan kedua fitur ini secara bijaksana dapat membantu menjaga keseimbangan portofolio kamu.</p>
+                    
+                    <h3>9. Pantau Pasar Secara Teratur</h3>
+                    <p>Pasar crypto beroperasi 24/7, jadi penting untuk memantau pergerakan harga secara teratur. Gunakan aplikasi mobile dari exchange kamu untuk tetap up-to-date dengan perubahan pasar kapan saja dan di mana saja. Memantau berita dan analisis pasar juga bisa memberikan wawasan berharga tentang tren dan peluang trading. Dengan tetap terinformasi, kamu bisa membuat keputusan trading yang lebih baik dan tepat waktu.</p>
+                    
+                    <h3>10. Terus Belajar dan Beradaptasi</h3>
+                    <p>Dunia crypto selalu berkembang, jadi penting untuk terus belajar dan beradaptasi dengan perubahan. Ikuti berita terbaru, bergabunglah dengan komunitas crypto, dan jangan ragu untuk mencoba strategi baru. Semakin banyak kamu belajar, semakin baik kamu akan menjadi sebagai trader. Teknologi, regulasi, dan tren pasar dapat berubah dengan cepat, jadi tetaplah fleksibel dan terus tingkatkan pengetahuan kamu untuk tetap berada di depan.</p>
+                    
+                    <p>Belajar trading crypto mungkin terlihat rumit pada awalnya, tetapi dengan mengikuti 10 langkah mudah ini, kamu bisa memulainya dengan percaya diri. Dari memahami dasar-dasar cryptocurrency hingga memanfaatkan fitur stop loss dan take profit, setiap langkah akan membawamu lebih dekat ke tujuan menjadi trader yang sukses. Ingat, kunci utamanya adalah terus belajar dan beradaptasi dengan perubahan pasar. Jadi, mulailah perjalanan trading crypto kamu sekarang dan nikmati setiap prosesnya!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="quiz-content">
+            <div class="quiz-container">
+                <div class="quiz-header">
+                    <h3>Kuis Crypto</h3>
+                    <span id="quizScore">Skor: 0/5</span>
+                </div>
+                <div class="quiz-progress">
+                    <div class="quiz-progress-bar" id="quizProgress"></div>
+                </div>
+                <div id="quizContent">
+                    <!-- Konten kuis akan dimuat di sini -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+<footer>
+    <div class="footer-content">
+        <div class="footer-logo">CryptoExplorer</div>
+        <div class="footer-links">
+            <a href="#market">Market</a>
+            <a href="#charts">Charts</a>
+            <a href="#education">Edukasi</a>
+            <a href="#learn">Belajar Crypto</a>
+            <a href="#about">Tentang</a>
+        </div>
+        <div class="social-icons">
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+<a href="https://www.tiktok.com/@chafis486?_t=8k7Z7Q7Q7Q7" target="_blank"><i class="fab fa-tiktok"></i></a>
+          
+            <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p class="copyright">&copy; 2025 CryptoExplorer. Semua hak dilindungi.</p>
+    </div>
+</footer>
+
+    <!-- Video Modal -->
+    <div id="videoModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="position: relative; width: 80%; max-width: 800px;">
+            <button onclick="closeVideo()" style="position: absolute; top: -40px; right: 0; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">✕</button>
+            <iframe id="videoFrame" width="100%" height="450" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </div>
+<script>
+ 
+    // Data kuis
+    const quizData = [
+        {
+            question: "Apa itu Blockchain?",
+            options: [
+                "Teknologi untuk membuat cryptocurrency",
+                "Buku besar terdistribusi yang mencatat transaksi",
+                "Jenis dompet digital untuk crypto",
+                "Platform trading cryptocurrency"
+            ],
+            correct: 1
+        },
+        {
+            question: "Siapa pencipta Bitcoin?",
+            options: [
+                "Vitalik Buterin",
+                "Satoshi Nakamoto",
+                "Elon Musk",
+                "Changpeng Zhao"
+            ],
+            correct: 1
+        },
+        {
+            question: "Apa yang dimaksud dengan 'Altcoin'?",
+            options: [
+                "Semua cryptocurrency selain Bitcoin",
+                "Cryptocurrency dengan harga tinggi",
+                "Cryptocurrency yang sudah tidak aktif",
+                "Cryptocurrency yang hanya bisa ditambang"
+            ],
+            correct: 0
+        },
+        {
+            question: "Apa fungsi dompet cryptocurrency?",
+            options: [
+                "Hanya untuk menyimpan cryptocurrency",
+                "Untuk menyimpan, mengirim, dan menerima cryptocurrency",
+                "Hanya untuk trading cryptocurrency",
+                "Untuk menambang cryptocurrency"
+            ],
+            correct: 1
+        },
+        {
+            question: "Apa kepanjangan dari DeFi?",
+            options: [
+                "Decentralized Finance",
+                "Digital Finance",
+                "Direct Finance",
+                "Decentralized Funding"
+            ],
+            correct: 0
+        }
+    ];
+
+    // Variabel kuis
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedOption = null;
+
+    // FUNGSI REAL-TIME DATA
+    async function fetchRealTimeData() {
+        try {
+            const response = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=8&page=1&sparkline=false');
+            const data = await response.json();
+            
+            const cryptoData = data.map(coin => ({
+                name: coin.name,
+                symbol: coin.symbol.toUpperCase(),
+                price: coin.current_price,
+                change: coin.price_change_percentage_24h,
+                icon: coin.symbol.toUpperCase()
+            }));
+            
+            renderCryptoCards(cryptoData);
+        } catch (error) {
+            console.error('Error fetching real-time data:', error);
+            // Fallback ke data statis jika API error
+            const fallbackData = [
+                { name: "Bitcoin", symbol: "BTC", price: 42850.12, change: 2.34, icon: "₿" },
+                { name: "Ethereum", symbol: "ETH", price: 2540.67, change: 1.56, icon: "Ξ" },
+                { name: "Binance Coin", symbol: "BNB", price: 305.89, change: -0.45, icon: "BNB" },
+                { name: "Cardano", symbol: "ADA", price: 0.52, change: 3.21, icon: "ADA" }
+            ];
+            renderCryptoCards(fallbackData);
+        }
+    }
+
+    // UPDATE fungsi renderCryptoCards untuk menerima parameter
+    function renderCryptoCards(cryptoData) {
+        const cryptoGrid = document.getElementById('cryptoGrid');
+        cryptoGrid.innerHTML = '';
+        
+        cryptoData.forEach(crypto => {
+            const changeClass = crypto.change >= 0 ? 'positive' : 'negative';
+            const changeIcon = crypto.change >= 0 ? '▲' : '▼';
+            
+            const card = document.createElement('div');
+            card.className = 'crypto-card floating';
+            card.innerHTML = `
+                <div class="crypto-header">
+                    <div class="crypto-icon">${crypto.icon}</div>
+                    <div>
+                        <div class="crypto-name">${crypto.name}</div>
+                        <div class="crypto-symbol">${crypto.symbol}</div>
+                    </div>
+                </div>
+                <div class="crypto-price">$${crypto.price.toLocaleString()}</div>
+                <div class="price-change ${changeClass}">${changeIcon} ${Math.abs(crypto.change || 0).toFixed(2)}%</div>
+                <div class="real-time-badge">LIVE</div>
+            `;
+            
+            cryptoGrid.appendChild(card);
+        });
+    }
+
+    // Initialize charts
+    function initCharts() {
+        // BTC Price Chart
+        const btcCtx = document.getElementById('btcChart').getContext('2d');
+        const btcChart = new Chart(btcCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Harga BTC (USD)',
+                    data: [38000, 42000, 45000, 41000, 39000, 37000, 40000, 42000, 43000, 44000, 45000, 42850],
+                    borderColor: '#6a11cb',
+                    backgroundColor: 'rgba(106, 17, 203, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Market Cap Chart
+        const marketCapCtx = document.getElementById('marketCapChart').getContext('2d');
+        const marketCapChart = new Chart(marketCapCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Bitcoin', 'Ethereum', 'Binance Coin', 'Cardano', 'Lainnya'],
+                datasets: [{
+                    data: [40, 18, 5, 3, 34],
+                    backgroundColor: [
+                        '#6a11cb',
+                        '#2575fc',
+                        '#f0b90b',
+                        '#0033ad',
+                        '#6c757d'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                }
+            }
+        });
+    }
+
+    // Fungsi kuis
+    function loadQuiz() {
+        const quizContent = document.getElementById('quizContent');
+        const quizProgress = document.getElementById('quizProgress');
+        const quizScore = document.getElementById('quizScore');
+        
+        // Update progress bar
+        quizProgress.style.width = `${(currentQuestion / quizData.length) * 100}%`;
+        quizScore.textContent = `Skor: ${score}/${quizData.length}`;
+        
+        if (currentQuestion < quizData.length) {
+            const question = quizData[currentQuestion];
+            
+            let optionsHTML = '';
+            question.options.forEach((option, index) => {
+                optionsHTML += `
+                    <div class="quiz-option" onclick="selectOption(${index})">
+                        ${option}
+                    </div>
+                `;
+            });
+            
+            quizContent.innerHTML = `
+                <div class="quiz-question">${question.question}</div>
+                <div class="quiz-options">
+                    ${optionsHTML}
+                </div>
+                <div class="quiz-navigation">
+                    <button class="quiz-button" onclick="previousQuestion()" ${currentQuestion === 0 ? 'disabled' : ''}>
+                        <i class="fas fa-arrow-left"></i> Sebelumnya
+                    </button>
+                    <button class="quiz-button" onclick="nextQuestion()" ${selectedOption === null ? 'disabled' : ''}>
+                        ${currentQuestion === quizData.length - 1 ? 'Selesai' : 'Selanjutnya <i class="fas fa-arrow-right"></i>'}
+                    </button>
+                </div>
+            `;
+        } else {
+            // Tampilkan hasil
+            const percentage = (score / quizData.length) * 100;
+            let message = '';
+            
+            if (percentage >= 80) {
+                message = 'Luar biasa! Anda sangat memahami cryptocurrency.';
+            } else if (percentage >= 60) {
+                message = 'Bagus! Pengetahuan Anda tentang cryptocurrency cukup baik.';
+            } else if (percentage >= 40) {
+                message = 'Cukup baik, tetapi masih ada ruang untuk meningkatkan pemahaman Anda.';
+            } else {
+                message = 'Anda perlu mempelajari lebih lanjut tentang cryptocurrency.';
+            }
+            
+            quizContent.innerHTML = `
+                <div class="quiz-result">
+                    <div class="result-score">${score}/${quizData.length}</div>
+                    <div class="result-message">${message}</div>
+                    <button class="quiz-button" onclick="restartQuiz()">
+                        <i class="fas fa-redo"></i> Ulangi Kuis
+                    </button>
+                </div>
+            `;
+        }
+    }
+
+    function selectOption(index) {
+        selectedOption = index;
+        
+        // Hapus seleksi sebelumnya
+        document.querySelectorAll('.quiz-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        
+        // Tandai opsi yang dipilih
+        document.querySelectorAll('.quiz-option')[index].classList.add('selected');
+        
+        // Aktifkan tombol selanjutnya
+        document.querySelector('.quiz-navigation button:last-child').disabled = false;
+    }
+
+    function nextQuestion() {
+        // Periksa jawaban
+        if (selectedOption === quizData[currentQuestion].correct) {
+            score++;
+        }
+        
+        // Lanjut ke pertanyaan berikutnya
+        currentQuestion++;
+        selectedOption = null;
+        loadQuiz();
+    }
+
+    function previousQuestion() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            selectedOption = null;
+            loadQuiz();
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        selectedOption = null;
+        loadQuiz();
+    }
+
+    // Tab functionality
+    function setupTabs() {
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(`${tabId}-content`).classList.add('active');
+            });
+        });
+    }
+
+    // Video modal functions
+    function openVideo(url) {
+        document.getElementById('videoFrame').src = url;
+        document.getElementById('videoModal').style.display = 'flex';
+    }
+
+    function closeVideo() {
+        document.getElementById('videoFrame').src = '';
+        document.getElementById('videoModal').style.display = 'none';
+    }
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+        fetchRealTimeData(); // INI YANG DIUBAH - panggil fungsi real-time
+        initCharts();
+        loadQuiz();
+        setupTabs();
+        
+        // AUTO-REFRESH setiap 30 detik
+        setInterval(fetchRealTimeData, 30000);
+        
+        // Add scroll animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.crypto-card, .chart-container, .video-card, .glossary-item, .article-container, .quiz-container').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            observer.observe(el);
+        });
+    });
+</script>
+
+</body>
+</html>
